@@ -4,8 +4,13 @@
 dialog.editName = function (component) {
   if (!component) return;
   dialog.show();
-  dialog.name.innerHTML = 'Edit name';
-  dialog.container.innerHTML += `<p>Enter a new name for component <i>${component.name}</i></p>`;
+  dialog.name.textContent = 'Edit name';
+  const prompt = document.createElement('p');
+  prompt.append('Enter a new name for component ');
+  const componentLabel = document.createElement('i');
+  componentLabel.textContent = component.name;
+  prompt.append(componentLabel);
+  dialog.container.appendChild(prompt);
   const input = document.createElement('input');
   dialog.container.appendChild(input);
   setTimeout(() => input.focus(), 10);
@@ -20,7 +25,7 @@ dialog.editName = function (component) {
 
 dialog.colorPicker = function (callback = (a) => a) {
   dialog.show();
-  dialog.name.innerHTML = 'Color Picker';
+  dialog.name.textContent = 'Color Picker';
   const prompt = document.createElement('p');
   prompt.textContent = 'Pick a color:';
   const palette = document.createElement('div');
@@ -62,7 +67,7 @@ dialog.colorPicker = function (callback = (a) => a) {
 dialog.editPort = function (port) {
   if (!port) return;
   dialog.show();
-  dialog.name.innerHTML = 'Edit port ' + (port.name || '');
+  dialog.name.textContent = 'Edit port ' + (port.name || '');
 
   dialog.container.appendChild(document.createTextNode('Name: '));
   const name = document.createElement('input');
@@ -72,19 +77,19 @@ dialog.editPort = function (port) {
   dialog.container.appendChild(document.createElement('br'));
 
   const from = document.createElement('p');
-  from.innerHTML = 'From: ' + port.component.name;
+  from.textContent = 'From: ' + port.component.name;
   dialog.container.appendChild(from);
 
   const portType = document.createElement('p');
-  portType.innerHTML = 'Port type: ' + port.type;
+  portType.textContent = 'Port type: ' + port.type;
   dialog.container.appendChild(portType);
 
   const portId = document.createElement('p');
-  portId.innerHTML = 'ID: ' + port.id;
+  portId.textContent = 'ID: ' + port.id;
   dialog.container.appendChild(portId);
 
   const position = document.createElement('p');
-  position.innerHTML = 'Position: ' + port.pos;
+  position.textContent = 'Position: ' + JSON.stringify(port.pos);
   dialog.container.appendChild(position);
 
   const deleteConnection = document.createElement('button');
@@ -106,7 +111,7 @@ dialog.editPort = function (port) {
 dialog.editCustom = function (component) {
   if (!component) return;
   dialog.show();
-  dialog.name.innerHTML = 'Edit ' + component.name;
+  dialog.name.textContent = 'Edit ' + component.name;
 
   dialog.container.appendChild(document.createTextNode('Name: '));
   const name = document.createElement('input');
@@ -145,7 +150,7 @@ dialog.editCustom = function (component) {
 
 dialog.savedCustomComponents = function () {
   dialog.show();
-  dialog.name.innerHTML = 'Saved components';
+  dialog.name.textContent = 'Saved components';
 
   const list = document.createElement('ul');
   list.style.listStyle = 'none';
@@ -202,7 +207,7 @@ dialog.savedCustomComponents = function () {
 
 dialog.save = function (text) {
   dialog.show();
-  dialog.name.innerHTML = 'Save board';
+  dialog.name.textContent = 'Save board';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>save<i>";
   dialog.container.innerHTML += '<p>This board will be saved as a .board file</p>';
   dialog.container.innerHTML += 'Name: ';

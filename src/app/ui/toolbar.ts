@@ -14,15 +14,22 @@ toolbar.message = function (msg, type) {
 
   const toast = document.getElementById('toast');
   toast.style.display = 'block';
-  const content = document.createElement('template');
-  content.innerHTML = msg;
-  toast.textContent = content.content.textContent;
+  toast.textContent = String(msg ?? '').replace(/<\/?i>/gi, '');
   if (type == 'warning') {
-    toast.innerHTML =
-      "<span class='material-icons' style='opacity: .5'>warning</span>" + toast.innerHTML;
+    const icon = document.createElement('span');
+    icon.className = 'material-icons';
+    icon.style.opacity = '.5';
+    icon.textContent = 'warning';
+    toast.prepend(icon);
   } else if (type == 'action') {
-    toast.innerHTML +=
-      "<button onclick='undo()' style='font-family: Ubuntu'><span class='material-icons'>undo</span>Undo</button>";
+    const action = document.createElement('button');
+    action.style.fontFamily = 'Ubuntu';
+    const icon = document.createElement('span');
+    icon.className = 'material-icons';
+    icon.textContent = 'undo';
+    action.append(icon, document.createTextNode('Undo'));
+    action.addEventListener('click', undo);
+    toast.appendChild(action);
   }
 
   toast.classList.add('is-visible');

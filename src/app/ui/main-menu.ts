@@ -173,7 +173,7 @@ openBoardMenu.onopen = function () {
       ['bytes', 'KB', 'MB', 'GB', 'TB'][i];
 
     const sizeSpan = document.createElement('span');
-    sizeSpan.innerHTML = `<span>${size}</span>`;
+    sizeSpan.textContent = String(size);
     li.appendChild(sizeSpan);
 
     const fileNameSpan = document.createElement('span');

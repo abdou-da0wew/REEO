@@ -5,16 +5,32 @@ const componentInfo = document.getElementById('componentInfo');
 componentInfo.expanded = false;
 
 componentInfo.show = function (component, pos) {
-  this.innerHTML = `<h1>${component.name}</h1>`;
-  this.innerHTML += `${component.constructor.name}<br>`;
-  this.innerHTML += `x: ${component.pos.x}, y: ${component.pos.y}<br>`;
+  this.replaceChildren();
+
+  const heading = document.createElement('h1');
+  heading.textContent = String(component.name ?? '');
+  this.appendChild(heading);
+
+  const addLine = (label, value) => {
+    const line = document.createElement('div');
+    line.textContent = `${label}: ${String(value ?? '')}`;
+    this.appendChild(line);
+  };
+  addLine('Type', component.constructor.name);
+  addLine('x', component.pos.x);
+  addLine('y', component.pos.y);
 
   if (!this.expanded) {
-    this.innerHTML +=
-      "<span style='font-size: 12px; color: #444; margin-top: 10px'>Press tab for more details</span>";
+    const hint = document.createElement('span');
+    hint.textContent = 'Press tab for more details';
+    hint.style.fontSize = '12px';
+    hint.style.color = '#444';
+    hint.style.marginTop = '10px';
+    this.appendChild(hint);
   } else {
-    for (let i in component) {
-      this.innerHTML += `${i}: ${component[i]}<br>`;
+    for (const key in component) {
+      if (key === 'component') continue;
+      addLine(key, component[key]);
     }
   }
 

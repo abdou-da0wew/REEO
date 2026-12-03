@@ -3,7 +3,7 @@
 /* eslint-disable */
 dialog.editPort = function (port) {
   dialog.show();
-  dialog.name.innerHTML = 'Edit port';
+  dialog.name.textContent = 'Edit port';
   dialog.container.innerHTML +=
     "<p class='material-icons' style='font-size: 60px; margin: 10px'>edit<p>";
 
@@ -53,7 +53,7 @@ dialog.editPort = function (port) {
   errormsg.hide = null;
   errormsg.show = function (text) {
     clearTimeout(this.hide);
-    this.innerHTML = text;
+    this.textContent = String(text);
     this.style.opacity = 1;
     this.hide = setTimeout(() => (this.style.opacity = 0), 2500);
   };
@@ -83,9 +83,14 @@ dialog.editPort = function (port) {
 dialog.editDelay = function (component, callback) {
   if (!component) return;
   dialog.show();
-  dialog.name.innerHTML = 'Edit delay';
+  dialog.name.textContent = 'Edit delay';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>access_time<i>";
-  dialog.container.innerHTML += `<p>Enter a delay time in ms for component <i>${component.name}</i></p>`;
+  const delayPrompt = document.createElement('p');
+  delayPrompt.append('Enter a delay time in ms for component ');
+  const delayComponentName = document.createElement('i');
+  delayComponentName.textContent = component.name;
+  delayPrompt.append(delayComponentName);
+  dialog.container.appendChild(delayPrompt);
 
   const input = createInput(
     component.properties,
@@ -108,7 +113,7 @@ dialog.editDelay = function (component, callback) {
   errormsg.hide = null;
   errormsg.show = function (text) {
     clearTimeout(this.hide);
-    this.innerHTML = text;
+    this.textContent = String(text);
     this.style.opacity = 1;
     this.hide = setTimeout(() => (this.style.opacity = 0), 2500);
   };
@@ -134,9 +139,14 @@ dialog.editDelay = function (component, callback) {
 dialog.editRom = function (component, callback) {
   if (!component) return;
   dialog.show();
-  dialog.name.innerHTML = 'Edit ROM';
+  dialog.name.textContent = 'Edit ROM';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>memory<i>";
-  dialog.container.innerHTML += `<p>Enter a hex-encoded data for component <i>${component.name}</i></p>`;
+  const romPrompt = document.createElement('p');
+  romPrompt.append('Enter a hex-encoded data for component ');
+  const romComponentName = document.createElement('i');
+  romComponentName.textContent = component.name;
+  romPrompt.append(romComponentName);
+  dialog.container.appendChild(romPrompt);
 
   const addressWidthInput = createInput(
     component.properties,
@@ -212,7 +222,7 @@ dialog.editRom = function (component, callback) {
   errormsg.hide = null;
   errormsg.show = function (text) {
     clearTimeout(this.hide);
-    this.innerHTML = text;
+    this.textContent = String(text);
     this.style.opacity = 1;
     this.hide = setTimeout(() => (this.style.opacity = 0), 2500);
   };

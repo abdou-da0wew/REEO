@@ -3,7 +3,10 @@
 /* eslint-disable */
 const debugInfo = document.getElementById('debugInfo');
 debugInfo.addLine = function (name, val) {
-  let value = document.createElement('span');
+  const row = document.createElement('div');
+  const label = document.createElement('span');
+  label.textContent = `${String(name)}: `;
+  const value = document.createElement('span');
   switch (typeof val) {
     case 'number':
       value.style.color = '#888';
@@ -13,20 +16,19 @@ debugInfo.addLine = function (name, val) {
       value.style.fontStyle = 'italic';
       break;
     case 'boolean':
-      if (val) value.style.color = '#080';
-      else value.style.color = '#800';
+      value.style.color = val ? '#080' : '#800';
       value.style.fontWeight = 800;
       break;
   }
-  value.innerHTML = val;
-
-  this.innerHTML += name + ': ' + value.outerHTML + '<br>';
+  value.textContent = String(val);
+  row.append(label, value);
+  this.appendChild(row);
 };
 
 function updateDebugInfo() {
   if (settings.showDebugInfo) {
     debugInfo.style.display = 'block';
-    debugInfo.innerText = '';
+    debugInfo.replaceChildren();
 
     debugInfo.addLine('Framerate', Math.round(framerate));
     debugInfo.addLine('Screen res', c.width + '*' + c.height);
@@ -40,12 +42,10 @@ function updateDebugInfo() {
     debugInfo.addLine('Zoom', Math.round(zoom * 10) / 10);
     debugInfo.addLine('Dragging', !!dragging);
     debugInfo.addLine('Selecting', !!selecting);
-    if (selecting) {
+    if (selecting)
       debugInfo.addLine('Selection size', Math.round(selecting.w) + '*' + Math.round(selecting.h));
-    }
-    if (selecting && selecting.components) {
+    if (selecting && selecting.components)
       debugInfo.addLine('Selected components', selecting.components.length);
-    }
     debugInfo.addLine('Connecting', !!connecting);
     debugInfo.addLine('Components', components.length);
     debugInfo.addLine('Wires', wires.length);
@@ -55,14 +55,17 @@ function updateDebugInfo() {
     debugInfo.addLine('Ticks/sec', Math.round(ticksPerSecond));
     debugInfo.addLine('Updates', updates);
     if (socket) {
-      debugInfo.innerHTML += '<br>';
+      debugInfo.appendChild(document.createElement('br'));
       debugInfo.addLine('Socket', !!socket);
-      debugInfo.addLine('port', socket.url.match(/\d+/g).slice(-1)[0]);
+      debugInfo.addLine('port', socket.url.match(/\d+/g)?.slice(-1)[0] || '');
       debugInfo.addLine('readyState', socket.readyState);
     } else {
       debugInfo.addLine('Socket', false);
     }
-    debugInfo.innerHTML += "<br><span style='float: left'>Hold F3 to hide this</span>";
+    const hint = document.createElement('span');
+    hint.style.float = 'left';
+    hint.textContent = 'Hold F3 to hide this';
+    debugInfo.append(document.createElement('br'), hint);
   } else {
     debugInfo.style.display = 'none';
   }

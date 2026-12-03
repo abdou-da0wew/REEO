@@ -16,7 +16,7 @@ contextMenu.show = function (
   this.y = y;
 
   // Add context options
-  this.innerHTML = '';
+  this.replaceChildren();
   for (let i = 0; i < this.options.length; ++i) {
     if (this.options[i].show()) {
       contextMenu.appendChild(this.options[i]);
@@ -44,10 +44,17 @@ contextMenu.getPos = () => [Math.round(contextMenu.x), Math.round(contextMenu.y)
 contextMenu.options = [];
 function createContextMenuOption(text, icon, key, onclick, show) {
   const option = document.createElement('li');
-  option.innerHTML =
-    `<i class="material-icons">${icon}</i>` +
-    `<span class="reeo-menu-label">${text}</span>` +
-    `<span class="key" dir="ltr">${key}</span>`;
+  const iconElement = document.createElement('i');
+  iconElement.className = 'material-icons';
+  iconElement.textContent = String(icon);
+  const labelElement = document.createElement('span');
+  labelElement.className = 'reeo-menu-label';
+  labelElement.textContent = String(text);
+  const keyElement = document.createElement('span');
+  keyElement.className = 'key';
+  keyElement.dir = 'ltr';
+  keyElement.textContent = String(key);
+  option.append(iconElement, labelElement, keyElement);
   option.onclick = onclick;
   option.show = show;
   contextMenu.options.push(option);

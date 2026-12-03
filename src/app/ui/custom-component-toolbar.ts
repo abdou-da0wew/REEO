@@ -16,7 +16,7 @@ customComponentToolbar.querySelector('.close').onmouseup = function () {
 
   component.create();
 
-  customComponentToolbar.querySelector('#name').innerHTML = path
+  customComponentToolbar.querySelector('#name').textContent = path
     .slice(1)
     .map((a) => a.name)
     .join(' > ');
@@ -59,7 +59,7 @@ customComponentToolbar.show = function () {
   const component = path.slice(-1)[0];
 
   this.style.display = 'block';
-  this.querySelector('#name').innerHTML = path
+  this.querySelector('#name').textContent = path
     .slice(1)
     .map((a) => a.name)
     .join(' > ');

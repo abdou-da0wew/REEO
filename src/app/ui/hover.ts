@@ -25,17 +25,26 @@ hoverBalloon.show = function (component) {
   if (this.display) return;
   this.display = true;
 
+  this.replaceChildren();
+  const heading = document.createElement('h1');
+  const addLine = (label, value) => {
+    const line = document.createElement('div');
+    line.textContent = `${label}: ${String(value ?? '')}`;
+    this.appendChild(line);
+  };
   if (component.constructor == Wire) {
-    this.innerHTML = '<h1>Wire</h1>';
-    this.innerHTML += 'From: ' + component.from.name + '<br>';
-    this.innerHTML += 'To: ' + component.to.name + '<br>';
-    this.innerHTML += 'Value: ' + component.value + '<br>';
+    heading.textContent = 'Wire';
+    this.appendChild(heading);
+    addLine('From', component.from?.name);
+    addLine('To', component.to?.name);
+    addLine('Value', component.value);
   } else {
-    this.innerHTML = '<h1>' + component.name + '</h1>';
-    this.innerHTML += Math.round(component.pos.x) + ',' + Math.round(component.pos.y) + '<br>';
-    this.innerHTML += 'ID: ' + component.id + '<br>';
-    this.innerHTML += 'Placed by: ' + (component.placedBy ? component.placedBy : 'you') + '<br>';
-    if (component.hasOwnProperty('value')) this.innerHTML += 'Value: ' + component.value + '<br>';
+    heading.textContent = String(component.name ?? '');
+    this.appendChild(heading);
+    addLine('Position', `${Math.round(component.pos.x)},${Math.round(component.pos.y)}`);
+    addLine('ID', component.id);
+    addLine('Placed by', component.placedBy || 'you');
+    if (Object.prototype.hasOwnProperty.call(component, 'value')) addLine('Value', component.value);
   }
 
   this.style.display = 'block';
@@ -58,17 +67,24 @@ hoverBalloon.hide = function () {
 
 // Toolbar hover balloon
 
+function renderToolbarTooltip(element, text, showDetails) {
+  element.replaceChildren(document.createTextNode(String(text || '')));
+  if (showDetails) {
+    const hint = document.createElement('span');
+    hint.style.fontSize = '10px';
+    hint.style.color = '#555';
+    hint.textContent = 'Right click for details';
+    element.append(document.createElement('br'), hint);
+  }
+}
+
 for (let i = 0; i < document.getElementsByClassName('slot').length; ++i) {
   document.getElementsByClassName('slot')[i].onmouseenter = function (e) {
     this.hover = true;
     const toolbartip = document.getElementById('toolbartip');
 
     if (toolbartip.style.display == 'block') {
-      toolbartip.innerHTML = this.getAttribute('tooltip');
-      if (i > 0 && i < 5) {
-        toolbartip.innerHTML +=
-          "<br><span style='font-size: 10px; color: #555'>Right click for details</span>";
-      }
+      renderToolbarTooltip(toolbartip, this.getAttribute('tooltip'), i > 0 && i < 5);
       toolbartip.style.left =
         this.getBoundingClientRect().left +
         this.clientWidth / 2 -
@@ -76,11 +92,7 @@ for (let i = 0; i < document.getElementsByClassName('slot').length; ++i) {
         'px';
     } else {
       toolbartip.style.display = 'block';
-      toolbartip.innerHTML = this.getAttribute('tooltip');
-      if (i > 0 && i < 5) {
-        toolbartip.innerHTML +=
-          "<br><span style='font-size: 10px; color: #555'>Right click for details</span>";
-      }
+      renderToolbarTooltip(toolbartip, this.getAttribute('tooltip'), i > 0 && i < 5);
       setTimeout(() => {
         if (toolbartip.dataset.overlayClosed === 'true') return;
         toolbartip.style.opacity = 1;
@@ -127,7 +139,7 @@ for (let i = 0; i < document.querySelectorAll('#credits button').length; ++i) {
     const creditstip = document.getElementById('creditstip');
 
     if (creditstip.style.display == 'block') {
-      creditstip.innerHTML = this.getAttribute('tooltip');
+      creditstip.textContent = this.getAttribute('tooltip') || '';
       creditstip.style.left =
         this.getBoundingClientRect().left +
         this.clientWidth / 2 -
@@ -138,7 +150,7 @@ for (let i = 0; i < document.querySelectorAll('#credits button').length; ++i) {
         if (this.hover) {
           if (creditstip.dataset.overlayClosed === 'true') return;
           creditstip.style.display = 'block';
-          creditstip.innerHTML = this.getAttribute('tooltip');
+          creditstip.textContent = this.getAttribute('tooltip') || '';
           setTimeout(() => {
             creditstip.style.opacity = 1;
             creditstip.style.transform = 'translateY(20px)';

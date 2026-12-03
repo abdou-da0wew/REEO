@@ -12,7 +12,7 @@
       const name = createFileName(input.value);
 
       if (name != input.value + '.board') {
-        filename.innerHTML = 'This board will be saved as ' + name;
+        filename.textContent = 'This board will be saved as ' + name;
         filename.style.opacity = 1;
       } else filename.style.opacity = 0;
     });

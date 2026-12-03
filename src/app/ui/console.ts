@@ -47,7 +47,7 @@ reeoConsole.clear = function () {
 reeoConsole.log = function (msg) {
   const log = document.createElement('div');
   log.className = 'log';
-  log.innerHTML = msg;
+  log.textContent = String(msg ?? '');
   container.insertBefore(log, focusedInput);
   container.scrollTop = container.scrollHeight;
 };
@@ -55,7 +55,7 @@ reeoConsole.log = function (msg) {
 reeoConsole.error = function (msg) {
   const log = document.createElement('div');
   log.className = 'error';
-  log.innerHTML = msg;
+  log.textContent = String(msg ?? '');
   container.insertBefore(log, focusedInput);
   container.scrollTop = container.scrollHeight;
 };
@@ -65,7 +65,7 @@ reeoConsole.onkeydown = function (e) {
     // Enter key
     const input = document.createElement('div');
     input.className = 'input';
-    input.innerHTML = focusedInput.input.value;
+    input.textContent = focusedInput.input.value;
     container.insertBefore(input, focusedInput);
 
     reeoConsole.history.push(focusedInput.input.value);
@@ -73,7 +73,7 @@ reeoConsole.onkeydown = function (e) {
     try {
       const output = document.createElement('div');
       output.className = 'output';
-      output.innerHTML = inputHandler(focusedInput.input.value) || '';
+      output.textContent = String(inputHandler(focusedInput.input.value) || '');
       container.insertBefore(output, focusedInput);
     } catch (e) {
       this.error(e);
@@ -137,15 +137,25 @@ const commands = [
   'help',
 ];
 
+reeoConsole.logCommandHelp = function (signature, description) {
+  const log = document.createElement('div');
+  log.className = 'log';
+  const command = document.createElement('strong');
+  command.textContent = signature;
+  log.append(command, document.createTextNode(`: ${description}`));
+  container.insertBefore(log, focusedInput);
+  container.scrollTop = container.scrollHeight;
+};
+
 reeoConsole.help = function () {
-  this.log('<b>set [name] [value]</b>: sets a variable');
-  this.log('<b>get [name]</b>: returns value of a variable');
-  this.log('<b>variables</b>: return list of all variables');
-  this.log('<b>remove ([name] | [id] | [x] [y])</b>: removes component');
-  this.log('<b>edit ([name] | [id] | [x] [y])</b>: edits property of component');
-  this.log('<b>findComponent ([name] | [id] | [x] [y])</b>: finds component');
-  this.log('<b>start</b>: starts simulation');
-  this.log('<b>pause</b>: pauses simulation');
+  this.logCommandHelp('set [name] [value]', 'sets a variable');
+  this.logCommandHelp('get [name]', 'returns value of a variable');
+  this.logCommandHelp('variables', 'return list of all variables');
+  this.logCommandHelp('remove ([name] | [id] | [x] [y])', 'removes component');
+  this.logCommandHelp('edit ([name] | [id] | [x] [y])', 'edits property of component');
+  this.logCommandHelp('findComponent ([name] | [id] | [x] [y])', 'finds a component');
+  this.logCommandHelp('start', 'starts simulation');
+  this.logCommandHelp('pause', 'pauses simulation');
 };
 
 function inputHandler(input) {

@@ -37,7 +37,7 @@ dialog.hide = function () {
 
 dialog.addOption = function (text, onclick) {
   const button = document.createElement('button');
-  button.innerHTML = text;
+  button.textContent = String(text);
   button.onclick = () => {
     dialog.hide();
     if (onclick) onclick();
@@ -240,7 +240,7 @@ dialog.connectToServer = function () {
 
   const msg = document.createElement('p');
   msg.show = function (text) {
-    this.innerHTML = text;
+    this.textContent = String(text);
     this.style.opacity = 1;
   };
   dialog.container.appendChild(msg);

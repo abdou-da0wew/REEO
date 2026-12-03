@@ -19,11 +19,16 @@ function gotoWaypoint(index) {
 }
 
 const waypointsMenu = document.getElementById('waypointsMenu');
+let hideWaypointsTimer;
 
 waypointsMenu.show = function (
   x = mouse.screen.x / zoom + offset.x,
   y = -mouse.screen.y / zoom + offset.y,
 ) {
+  // A delayed hide from a previous close must never hide a newly reopened menu.
+  clearTimeout(hideWaypointsTimer);
+  hideWaypointsTimer = undefined;
+
   if (waypoints.length == 0) {
     toolbar.message('You have no waypoints set. Press <i>s</i> to add a waypoint');
     return;
@@ -35,7 +40,7 @@ waypointsMenu.show = function (
   this.x = x;
   this.y = y;
 
-  this.innerHTML = 'Jump to...';
+  this.textContent = 'Jump to...';
   for (let i = 0; i < waypoints.length; ++i) {
     const li = document.createElement('li');
     li.onclick = () => {
@@ -45,12 +50,11 @@ waypointsMenu.show = function (
       c.focus();
     };
 
-    li.innerHTML = waypoints[i].label;
-    li.innerHTML += `\t|\t${waypoints[i].x},${waypoints[i].y}`;
+    li.textContent = `${waypoints[i].label}\t|\t${waypoints[i].x},${waypoints[i].y}`;
 
     const deleteBtn = document.createElement('i');
     deleteBtn.className = 'material-icons remove';
-    deleteBtn.innerHTML = 'close';
+    deleteBtn.textContent = 'close';
     deleteBtn.onclick = (e) => {
       e.stopPropagation();
       if (waypoints.length <= 1) {
@@ -75,6 +79,10 @@ waypointsMenu.show = function (
 };
 
 waypointsMenu.hide = function () {
+  clearTimeout(hideWaypointsTimer);
   this.style.opacity = 0;
-  setTimeout(() => (this.style.display = 'none'), 200);
+  hideWaypointsTimer = setTimeout(() => {
+    if (this.style.opacity === '0') this.style.display = 'none';
+    hideWaypointsTimer = undefined;
+  }, 200);
 };

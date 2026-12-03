@@ -3,7 +3,7 @@
 /* eslint-disable */
 dialog.editComponent = function (component) {
   dialog.show();
-  dialog.name.innerHTML = 'Edit component';
+  dialog.name.textContent = 'Edit component';
   dialog.container.innerHTML +=
     "<p class='material-icons' style='font-size: 60px; margin: 10px'>edit<p>";
 
@@ -251,7 +251,7 @@ dialog.editComponent = function (component) {
   errormsg.hide = null;
   errormsg.show = function (text) {
     clearTimeout(this.hide);
-    this.innerHTML = text;
+    this.textContent = String(text);
     this.style.opacity = 1;
     this.hide = setTimeout(() => (this.style.opacity = 0), 2500);
   };

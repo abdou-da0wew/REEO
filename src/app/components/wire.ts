@@ -18,7 +18,12 @@ class Wire {
     this.color = color;
   }
 
-  updateValue(value = 0, from) {
+  updateValue(value = 0, from, visited = new Set(), depth = 0) {
+    // Imported/collaborative wire graphs can contain cycles. Keep the recursive
+    // fan-in resolution bounded so a malformed graph cannot overflow the stack.
+    if (visited.has(this) || depth >= 512) return 0;
+    visited.add(this);
+
     if (value == 1) {
       value = 1;
     } else if (this.from && this.from.value == 1) {
@@ -28,7 +33,7 @@ class Wire {
 
       for (let i = 0; i < this.input.length; ++i) {
         if (this.input[i].input.includes(this)) {
-          input[i] = this.input[i].updateValue(value, this);
+          input[i] = this.input[i].updateValue(value, this, visited, depth + 1);
         }
       }
 
@@ -41,6 +46,7 @@ class Wire {
       value = 0;
     }
 
+    visited.delete(this);
     return value;
   }
 

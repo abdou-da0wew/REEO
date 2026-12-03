@@ -3,7 +3,7 @@
 /* eslint-disable */
 dialog.connections = function (component) {
   dialog.show();
-  dialog.name.innerHTML = 'Connections';
+  dialog.name.textContent = 'Connections';
 
   const input = document.createElement('ul');
   for (let i = 0; i < component.input.length; ++i) {
@@ -40,15 +40,21 @@ dialog.connections = function (component) {
   }
 
   const connections = input.children.length + output.children.length;
-  dialog.container.innerHTML += `${component.name} has ${connections} connection${connections == 1 ? '' : 's'}. <br><br>`;
+  const summary = document.createElement('p');
+  summary.textContent = `${component.name} has ${connections} connection${connections == 1 ? '' : 's'}.`;
+  dialog.container.appendChild(summary);
 
   if (input.children.length > 0) {
-    dialog.container.innerHTML += `${input.children.length} connection${input.children.length == 1 ? '' : 's'} from:`;
+    const inputHeading = document.createElement('p');
+    inputHeading.textContent = `${input.children.length} connection${input.children.length == 1 ? '' : 's'} from:`;
+    dialog.container.appendChild(inputHeading);
     dialog.container.appendChild(input);
   }
 
   if (output.children.length > 0) {
-    dialog.container.innerHTML += `${output.children.length} connection${output.children.length == 1 ? '' : 's'} to:`;
+    const outputHeading = document.createElement('p');
+    outputHeading.textContent = `${output.children.length} connection${output.children.length == 1 ? '' : 's'} to:`;
+    dialog.container.appendChild(outputHeading);
     dialog.container.appendChild(output);
   }
 
@@ -57,7 +63,7 @@ dialog.connections = function (component) {
 
 dialog.truthTable = function (type) {
   dialog.show();
-  dialog.name.innerHTML = type.name + ' gate';
+  dialog.name.textContent = type.name + ' gate';
 
   const component = new type();
 
@@ -94,12 +100,12 @@ dialog.truthTable = function (type) {
 
     for (let i = 0; i < input.length; ++i) {
       const td = document.createElement('td');
-      td.innerHTML = input[i];
+      td.textContent = input[i];
       tr.appendChild(td);
     }
     for (let i = 0; i < component.output.length; ++i) {
       const td = document.createElement('td');
-      td.innerHTML = component.output[i].value;
+      td.textContent = String(component.output[i].value);
       tr.appendChild(td);
     }
 
@@ -111,7 +117,7 @@ dialog.truthTable = function (type) {
 
 dialog.settings = function (component) {
   dialog.show();
-  dialog.name.innerHTML = 'Settings';
+  dialog.name.textContent = 'Settings';
 
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>settings<i>";
 
@@ -145,9 +151,11 @@ dialog.settings = function (component) {
 
 dialog.confirm = function (text, callback) {
   dialog.show();
-  dialog.name.innerHTML = 'Confirm';
+  dialog.name.textContent = 'Confirm';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>?<i>";
-  dialog.container.innerHTML += '<p>' + text + '</p>';
+  const confirmation = document.createElement('p');
+  confirmation.textContent = String(text);
+  dialog.container.appendChild(confirmation);
 
   dialog.addOption('Cancel');
   dialog.addOption('OK', callback);
@@ -155,16 +163,18 @@ dialog.confirm = function (text, callback) {
 
 dialog.warning = function (text) {
   dialog.show();
-  dialog.name.innerHTML = 'Warning';
+  dialog.name.textContent = 'Warning';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>warning<i>";
-  dialog.container.innerHTML += '<p>' + text + '</p>';
+  const confirmation = document.createElement('p');
+  confirmation.textContent = String(text);
+  dialog.container.appendChild(confirmation);
 
   dialog.addOption('OK');
 };
 
 dialog.localStorageError = function () {
   dialog.show();
-  dialog.name.innerHTML = 'localStorage not available';
+  dialog.name.textContent = 'localStorage not available';
   dialog.container.innerHTML += "<i class='material-icons' style='font-size: 60px'>warning<i>";
   dialog.container.innerHTML +=
     "<p>Your browser doesn't allow this application to store data locally. " +

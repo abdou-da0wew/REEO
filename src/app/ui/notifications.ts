@@ -16,9 +16,9 @@ notifications.push = function (msg, type) {
 
   if (type == 'error') {
     notification.className = 'error';
-    notification.innerHTML = 'ERROR: ';
+    notification.textContent = 'ERROR: ';
   }
-  notification.innerHTML += msg;
+  notification.appendChild(document.createTextNode(String(msg ?? '')));
   notifications.appendChild(notification);
 
   if (!chat.hidden) {
