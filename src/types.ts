@@ -65,6 +65,10 @@ export interface REEOPlatform {
   exportBoard(): void;
   importBoard(): void;
   importFile(file: File): Promise<void>;
+  fitCircuit(): void;
+  setTouchTool(tool: TouchTool): void;
+  openComponentPicker(): void;
+  zoomBy(delta: number): void;
   quit(): void;
 }
 declare global {
@@ -86,7 +90,11 @@ declare global {
     reeoDrawComponentBody: typeof import('./rendering').drawComponentBody;
     reeoCircuitSVG: typeof import('./icons').circuitSVG;
     reeoDrawComponentIcon: typeof import('./icons').drawComponentIcon;
-    reeoI18n: { setLocale(locale: string): void; t(key: import('./i18n').MessageKey): string };
+    reeoI18n: {
+      setLocale(locale: string): void;
+      getLocale(): import('./i18n/locale').Locale;
+      t(key: import('./i18n').MessageKey): string;
+    };
     reeoPositionPopup: typeof import('./geometry').positionPopup;
     reeoTick: typeof import('./simulation').runTick;
     reeoValidateCircuit: (data: unknown) => void;

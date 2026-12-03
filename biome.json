@@ -16,6 +16,14 @@
     }
   },
   "files": {
-    "includes": ["src/**/*.ts", "electron/**/*.ts", "tests/**/*.ts", "*.ts", "scripts/**/*.ts"]
+    "includes": [
+      "src/**/*.ts",
+      "electron/**/*.ts",
+      "tests/**/*.ts",
+      "*.ts",
+      "scripts/**/*.ts",
+      "app/react/**/*.tsx",
+      "app/react/**/*.ts"
+    ]
   }
 }

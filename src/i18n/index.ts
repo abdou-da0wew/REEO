@@ -84,6 +84,7 @@ export function installI18n(): void {
     for (const element of document.querySelectorAll(
       '[title], [placeholder], [tooltip], [data-i18n], [aria-label]',
     )) {
+      if (element.closest('[data-no-i18n]')) continue;
       const key = element.getAttribute('data-i18n') as MessageKey | null;
       if (key && key in en && element.textContent !== messages[locale][key])
         element.textContent = messages[locale][key];
@@ -118,6 +119,10 @@ export function installI18n(): void {
         /* Session-only preference. */
       }
       apply();
+      window.dispatchEvent(new CustomEvent('reeo:locale-change', { detail: locale }));
+    },
+    getLocale() {
+      return locale;
     },
     t(key) {
       return key in en ? messages[locale][key as MessageKey] : key;

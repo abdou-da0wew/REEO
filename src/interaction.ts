@@ -9,8 +9,13 @@ declare function findComponentByPos(
 declare const scrollAnimation: { animate: boolean; v: number };
 import type { Point, TouchTool } from './types';
 
-/** Route mouse, pen, and touch through the same legacy editor operations exactly once. */
-export function installEditorPointers(canvas: HTMLCanvasElement): void {
+export interface EditorPointerController {
+  getTool(): TouchTool;
+  setTool(tool: TouchTool): void;
+}
+
+/** Route mouse, pen, and touch through the same editor operations exactly once. */
+export function installEditorPointers(canvas: HTMLCanvasElement): EditorPointerController {
   const handlers = { down: canvas.onmousedown, move: canvas.onmousemove, up: canvas.onmouseup };
   canvas.onmousedown = canvas.onmousemove = canvas.onmouseup = null;
   let tool: TouchTool = 'interact';
@@ -19,13 +24,14 @@ export function installEditorPointers(canvas: HTMLCanvasElement): void {
   const cursor = () => {
     canvas.style.cursor = tool === 'pan' ? 'grab' : tool === 'move' ? 'move' : 'crosshair';
   };
-  for (const button of buttons)
-    button.addEventListener('click', () => {
-      tool = button.dataset.touchTool as TouchTool;
-      for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-      canvas.dataset.tool = tool;
-      cursor();
-    });
+  const setTool = (nextTool: TouchTool) => {
+    tool = nextTool;
+    for (const button of buttons)
+      button.setAttribute('aria-pressed', String(button.dataset.touchTool === tool));
+    canvas.dataset.tool = tool;
+    cursor();
+  };
+  setTool(tool);
   function send(kind: keyof typeof handlers, event: PointerEvent): void {
     const mode = active?.tool ?? tool;
     const physicalButton = active?.button ?? event.button;
@@ -257,4 +263,5 @@ export function installEditorPointers(canvas: HTMLCanvasElement): void {
     { passive: false },
   );
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  return { getTool: () => tool, setTool };
 }

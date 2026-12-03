@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 import { buildSync } from 'esbuild';
 import { cpSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -28,6 +29,7 @@ export default defineConfig({
   server: { host: '0.0.0.0', allowedHosts: true },
   build: { outDir: '../dist', emptyOutDir: true },
   plugins: [
+    react(),
     {
       name: 'reeo-application-bundles',
       transformIndexHtml: {

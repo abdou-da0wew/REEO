@@ -16,7 +16,7 @@ import { runTick } from './simulation';
 import { getReleaseSnapshot, parseReleaseBody, refreshLatestRelease } from './release';
 import { installEditorPointers } from './interaction';
 import { positionPopup } from './geometry';
-import type { BoardFile, Component, Point, SavedBoard } from './types';
+import type { BoardFile, Component, Point, SavedBoard, TouchTool } from './types';
 
 // These are the original simulator's globals. They stay in their original scripts;
 // only this explicitly typed boundary knows about them.
@@ -39,6 +39,9 @@ declare function saveCustomComponents(): void;
 declare function changeZoom(delta: number): void;
 declare const toolbar: { message(text: string): void };
 declare const mainMenu: HTMLElement & { hide(): void };
+
+let editorPointerController: ReturnType<typeof installEditorPointers> | undefined;
+let activeTouchTool: TouchTool = 'interact';
 
 function memoryStorage(): Storage {
   const entries = new Map<string, string>();
@@ -102,6 +105,18 @@ function snapshot(): BoardFile {
     data: stringify(components, wires),
   };
 }
+function openComponentPicker(): void {
+  const picker = document.getElementById('list') as
+    (HTMLElement & { show(): void; hide(): void }) | null;
+  if (!picker) return;
+  if (picker.style.display === 'block') picker.hide();
+  else picker.show();
+}
+function zoomBy(delta: number): void {
+  mouse.screen.x = innerWidth / 2;
+  mouse.screen.y = innerHeight / 2;
+  changeZoom(delta);
+}
 function persist(): void {
   try {
     setLocalStorage();
@@ -111,6 +126,22 @@ function persist(): void {
   } catch {
     message('storageError');
   }
+}
+function fitCircuit(): void {
+  const parts = components as (Component & { width: number; height: number })[];
+  if (!parts.length) return;
+  const left = Math.min(...parts.map((part) => part.pos.x)) - 2;
+  const right = Math.max(...parts.map((part) => part.pos.x + part.width)) + 2;
+  const top = Math.max(...parts.map((part) => part.pos.y)) + 2;
+  const bottom = Math.min(...parts.map((part) => part.pos.y - part.height)) - 2;
+  zoom = Math.max(
+    2,
+    Math.min(100, (innerWidth - 32) / (right - left), (innerHeight - 240) / (top - bottom)),
+  );
+  zoomAnimation = zoom;
+  zoom = zoomAnimation;
+  offset.x = (left + right) / 2 - innerWidth / (2 * zoom);
+  offset.y = (top + bottom) / 2 + (innerHeight + 60) / (2 * zoom);
 }
 window.reeoRelease = {
   current: () => getReleaseSnapshot(),
@@ -131,6 +162,13 @@ window.reeo = {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
+  fitCircuit,
+  openComponentPicker,
+  setTouchTool(tool: TouchTool) {
+    activeTouchTool = tool;
+    editorPointerController?.setTool(tool);
+  },
+  zoomBy,
   importBoard() {
     const input = document.createElement('input');
     input.type = 'file';
@@ -176,56 +214,14 @@ window.reeo = {
     else message('storageNotice');
   },
 };
-function showGuide(): void {
-  openHelp();
-}
 document.addEventListener('DOMContentLoaded', () => {
   const quit = document.querySelector<HTMLButtonElement>('#reeo-quit');
   if (quit && !window.reeoDesktop) quit.style.display = 'none';
-  document
-    .querySelector('#reeo-language')
-    ?.addEventListener('change', (event) =>
-      window.reeoI18n.setLocale((event.target as HTMLSelectElement).value),
-    );
-  document
-    .querySelector('#reeo-export')
-    ?.addEventListener('click', () => window.reeo.exportBoard());
-  document
-    .querySelector('#reeo-import')
-    ?.addEventListener('click', () => window.reeo.importBoard());
-  document.querySelector('#reeo-help')?.addEventListener('click', showGuide);
-  document.getElementById('reeo-add')?.addEventListener('click', () => {
-    document
-      .querySelector<HTMLElement>('#toolbar > .slot')
-      ?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-  });
-  document.getElementById('reeo-fit')?.addEventListener('click', () => {
-    const parts = components as (Component & { width: number; height: number })[];
-    if (!parts.length) return;
-    const left = Math.min(...parts.map((p) => p.pos.x)) - 2;
-    const right = Math.max(...parts.map((p) => p.pos.x + p.width)) + 2;
-    const top = Math.max(...parts.map((p) => p.pos.y)) + 2;
-    const bottom = Math.min(...parts.map((p) => p.pos.y - p.height)) - 2;
-    zoom = Math.max(
-      2,
-      Math.min(100, (innerWidth - 32) / (right - left), (innerHeight - 240) / (top - bottom)),
-    );
-    zoomAnimation = zoom;
-    zoom = zoomAnimation;
-    offset.x = (left + right) / 2 - innerWidth / (2 * zoom);
-    offset.y = (top + bottom) / 2 + (innerHeight + 60) / (2 * zoom);
-  });
-  const zoomView = (delta: number) => {
-    mouse.screen.x = innerWidth / 2;
-    mouse.screen.y = innerHeight / 2;
-    changeZoom(delta);
-  };
-  document.querySelector('#reeo-zoom-in')?.addEventListener('click', () => zoomView(20));
-  document.querySelector('#reeo-zoom-out')?.addEventListener('click', () => zoomView(-20));
   const canvas = document.querySelector<HTMLCanvasElement>('#canvas');
   if (canvas) {
     canvas.setAttribute('aria-label', 'REEO circuit editor');
-    installEditorPointers(canvas);
+    editorPointerController = installEditorPointers(canvas);
+    editorPointerController.setTool(activeTouchTool);
   }
   for (const slot of document.querySelectorAll<HTMLElement>('#toolbar .slot')) {
     slot.tabIndex = 0;

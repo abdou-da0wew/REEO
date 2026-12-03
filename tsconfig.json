@@ -13,13 +13,16 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "types": ["node", "bun"],
-    "exactOptionalPropertyTypes": true
+    "exactOptionalPropertyTypes": true,
+    "jsx": "react-jsx"
   },
   "include": [
     "src/**/*.ts",
     "vite.config.ts",
     "playwright.config.ts",
     "capacitor.config.ts",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "app/react/**/*.tsx",
+    "app/react/**/*.ts"
   ]
 }

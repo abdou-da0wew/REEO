@@ -24,23 +24,18 @@ React must not render every gate, wire, pin, or simulation frame. The canvas rem
 ## Target architecture
 
 ```text
+app/
+  react/                   # React application entry and UI composition
+    main.tsx
+    App.tsx
+    components/
+      EditorHeader.tsx
+  partials/                # Legacy markup, retired feature by feature
+  css/                     # Existing visual system, retained during migration
 src/
-  app/
-    react/                 # React application entry and composition
-      App.tsx
-      providers/
-      layout/
-      components/
-      features/
-        navigation/
-        dialogs/
-        toolbar/
-        settings/
-        console/
-        notifications/
-        learning/
-    engine/                # Existing editor and simulation systems
-    bridge/                # Typed commands, events, and state subscriptions
+  runtime.ts               # Typed engine-facing runtime boundary
+  app/                     # Existing circuit/editor modules during migration
+  types.ts                 # Shared model and platform contracts
 ```
 
 The exact directory layout may evolve as the migration proceeds, but ownership boundaries should remain clear:
@@ -64,7 +59,7 @@ The exact directory layout may evolve as the migration proceeds, but ownership b
 
 ## Suggested phases
 
-1. **Foundation:** React, React DOM, Vite React integration, TSX compiler settings, root entry, test setup, and a minimal smoke-tested application shell. Keep the legacy application entry available until the replacement can boot independently.
+1. **Foundation:** React, React DOM, Vite React integration, TSX compiler settings, root entry, test setup, and a smoke-tested application shell. The React root is mounted and the editor header is the first migrated feature. Keep the legacy engine entry available while the replacement UI grows feature by feature.
 2. **Engine bridge:** Define typed editor commands, subscriptions, lifecycle ownership, and cleanup. Remove UI dependence on implicit globals feature by feature.
 3. **Application chrome:** Migrate navigation, toolbar, language control, and responsive touch controls.
 4. **Overlays:** Migrate dialogs, component editors, confirmation flows, context menus, and waypoint menus with correct focus trapping and restoration.
@@ -87,4 +82,21 @@ A migration phase is not complete merely because the page renders. It must retai
 
 ## Current status
 
-This branch currently establishes the beta migration track and its architectural constraints. The existing vanilla TypeScript UI has **not** been removed yet. It will be retired progressively as React replacements are implemented and verified; `master` remains unchanged by this migration branch.
+> **Beta · foundation started**
+
+### Completed
+
+- Added React and React DOM with the Vite React plugin; TypeScript now checks TSX using the automatic JSX runtime.
+- Added the React entry point and application root under `app/react/`.
+- Migrated the editor header: language selection, import/export, help, touch interaction modes, fit, and zoom controls are React-owned components.
+- Kept the canvas and legacy engine in place. React does not render circuit components or simulation frames.
+- Added typed engine commands for `fitCircuit()`, `setTouchTool()`, `openComponentPicker()`, and `zoomBy()`, plus a locale-change event so React can subscribe to language changes without querying legacy DOM state.
+- Added browser regression tests for header ownership, touch-tool state, locale switching, and fit/zoom integration.
+
+### Still legacy
+
+The home screen, navigation menu, component toolbar/picker, dialogs, settings, console, notifications, learning surfaces, and most supporting UI still use the existing HTML/vanilla TypeScript implementation. They have not been migrated yet.
+
+The first engine bridge is intentionally small and still shares a few existing runtime APIs. Future migration phases should expand that bridge into explicit typed commands and subscriptions, then remove direct UI dependencies on global objects as each feature is replaced.
+
+`master` remains unchanged and continues to be the stable UI branch.

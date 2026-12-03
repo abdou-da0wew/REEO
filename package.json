@@ -27,8 +27,8 @@
     "format:check": "prettier --check .",
     "docs:verify": "bun scripts/verify-docs.ts",
     "lint": "bun run lint:oxlint && bun run lint:biome",
-    "lint:oxlint": "oxlint src electron tests scripts *.ts",
-    "lint:biome": "biome lint src electron tests scripts *.ts",
+    "lint:oxlint": "oxlint src electron tests scripts app/react *.ts",
+    "lint:biome": "biome lint src electron tests scripts app/react *.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run docs:verify && bun run test",
     "desktop:compile": "bun build electron/main.ts --target=node --format=cjs --external=electron --outfile=electron-out/main.cjs && bun build electron/preload.ts --target=node --format=cjs --external=electron --outfile=electron-out/preload.cjs",
     "desktop:dev": "bun run build && bun run desktop:compile && electron .",
@@ -47,7 +47,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^8.6.2",
-    "@phosphor-icons/core": "^2.1.1"
+    "@phosphor-icons/core": "^2.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
@@ -58,6 +60,9 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/bun": "^1.3.0",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.4.1",
     "electron-builder": "^26.0.12",
     "esbuild": "^0.28.0",

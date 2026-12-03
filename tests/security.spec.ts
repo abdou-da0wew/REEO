@@ -90,11 +90,11 @@ test('malformed collaboration frames close the socket instead of reaching the le
         this.closed = { code, reason };
       },
     };
-    function MockWebSocket() {
+    function mockWebSocket() {
       return socket;
     }
 
-    window.WebSocket = MockWebSocket as unknown as typeof WebSocket;
+    window.WebSocket = mockWebSocket as unknown as typeof WebSocket;
     try {
       connectToSocket('ws://127.0.0.1:9000', () => undefined);
       socket.onmessage?.(
