@@ -17,6 +17,7 @@ jobs:
       - run: bun install --frozen-lockfile
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: bun audit
       - run: bun run check
       - run: bun run build:vercel
       - run: bunx playwright install --with-deps chromium

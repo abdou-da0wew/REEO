@@ -67,6 +67,6 @@ Please give us a reasonable window to fix the issue before publishing details. C
 
 ## Dependency updates
 
-Dependabot monitors Bun dependencies and GitHub Actions weekly. Review and test updates rather than merging blindly; run `bun run check`, `bun run build:vercel`, and the e2e suite for runtime changes.
+Dependabot is configured in `.github/dependabot.yml` to monitor Bun dependencies and GitHub Actions weekly. CI also runs `bun audit` after the frozen install so vulnerable transitive packages fail the verification job. `package.json` may contain narrowly scoped overrides for patched transitive build tools when an upstream dependency still declares an affected range; remove an override after the upstream range includes the fixed release. Review and test updates rather than merging blindly; run `bun run check`, `bun run build:vercel`, and the e2e suite for runtime changes.
 
 See [Contributing](CONTRIBUTING.md) for non-security bugs and [Support](SUPPORT.md) for usage questions.
