@@ -4,6 +4,11 @@
 
 <h1 align="center">REEO</h1>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/status-BETA%20DEVELOPMENT-orange" alt="Beta development">
+  <img src="https://img.shields.io/badge/UI-React%20%2B%20Vite-61DAFB" alt="React + Vite migration">
+</p>
+
 <p align="center"><strong>Digital logic. Limitless curiosity.</strong></p>
 
 <p align="center">
@@ -24,7 +29,7 @@
 
 REEO is a grid-based digital logic playground. Place gates, switches, clocks, counters, displays, ROMs, and custom subcircuits; wire their pins together; and watch binary signals propagate.
 
-This is an **incremental modernization of BOOLR, not a UI rewrite**. The dark main menu, white grid canvas, gate toolbar, component behavior, context menus, console, and `.board` format remain recognizable. The work around them is new:
+This branch is **beta development for the React + Vite UI migration**. REEO is moving its application interface from DOM-driven vanilla TypeScript and HTML partials to React components written in TypeScript (TSX). The circuit engine, simulation, canvas renderer, board format, and platform integrations remain separate and are being preserved behind typed boundaries. The migration is incremental so the existing editor remains testable throughout. Use `master` for the current stable UI. See the [React migration plan](docs/REACT-MIGRATION.md).
 
 - **Three platforms** — static browser build, Electron desktop, Capacitor Android/iOS.
 - **A typed safety boundary** — strict TypeScript for storage, board validation, scheduling, expressions, rendering, help, localization, and input normalization.
